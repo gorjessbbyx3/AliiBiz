@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ShoppingCart, Plus, Search, Filter, Eye, Edit, Truck, Clock, Check, X, DollarSign, Package } from "lucide-react";
+import { ShoppingCart, Plus, Search, Filter, Eye, Truck, Clock, Check, X, DollarSign, Package } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { useBusinessContext } from "@/hooks/use-business-context";
@@ -44,30 +44,33 @@ export default function Orders() {
 
   // Fetch orders for current business
   const { data: orders = [], isLoading } = useQuery<Order[]>({
-    queryKey: ["/api", currentBusiness.id, "orders"],
-    queryFn: () => fetch(`/api/${currentBusiness.id}/orders`).then(res => res.json()),
+    queryKey: ["/api", currentBusiness?.id, "orders"],
+    queryFn: () => fetch(`/api/${currentBusiness?.id}/orders`).then(res => res.json()),
     refetchInterval: 10000, // Refresh every 10 seconds
+    enabled: !!currentBusiness?.id // Only fetch if currentBusiness.id is available
   });
 
   // Order stats
   const { data: orderStats } = useQuery({
-    queryKey: ["/api", currentBusiness.id, "orders", "stats"],
-    queryFn: () => fetch(`/api/${currentBusiness.id}/orders/stats`).then(res => res.json()),
+    queryKey: ["/api", currentBusiness?.id, "orders", "stats"],
+    queryFn: () => fetch(`/api/${currentBusiness?.id}/orders/stats`).then(res => res.json()),
+    enabled: !!currentBusiness?.id // Only fetch if currentBusiness.id is available
   });
 
   // Update order status mutation
   const updateOrderMutation = useMutation({
     mutationFn: async ({ orderId, status }: { orderId: number; status: string }) => {
-      const response = await apiRequest("PATCH", `/api/${currentBusiness.id}/orders/${orderId}`, { status });
+      const response = await apiRequest("PATCH", `/api/${currentBusiness?.id}/orders/${orderId}`, { status });
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api", currentBusiness.id, "orders"] });
+      queryClient.invalidateQueries({ queryKey: ["/api", currentBusiness?.id, "orders"] });
       toast({
         title: "Order Updated",
         description: "Order status has been updated successfully.",
       });
     },
+    enabled: !!currentBusiness?.id // Only enable mutation if currentBusiness.id is available
   });
 
   const filteredOrders = orders.filter(order => {
@@ -75,9 +78,9 @@ export default function Orders() {
       order.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.id.toString().includes(searchTerm) ||
       order.customerEmail.toLowerCase().includes(searchTerm.toLowerCase());
-    
+
     const matchesStatus = statusFilter === "all" || order.status === statusFilter;
-    
+
     return matchesSearch && matchesStatus;
   });
 
@@ -136,7 +139,7 @@ export default function Orders() {
             </p>
           </CardContent>
         </Card>
-        
+
         <Card data-testid="stat-total-revenue">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
@@ -149,7 +152,7 @@ export default function Orders() {
             </p>
           </CardContent>
         </Card>
-        
+
         <Card data-testid="stat-avg-order-value">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Avg Order Value</CardTitle>
@@ -164,7 +167,7 @@ export default function Orders() {
             </p>
           </CardContent>
         </Card>
-        
+
         <Card data-testid="stat-completion-rate">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Completion Rate</CardTitle>
@@ -222,7 +225,7 @@ export default function Orders() {
             <CardHeader>
               <CardTitle>Active Orders</CardTitle>
               <CardDescription>
-                Manage {currentBusiness.name} orders in real-time
+                Manage {currentBusiness?.name || 'business'} orders in real-time
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -250,7 +253,7 @@ export default function Orders() {
                               <p className="text-sm text-muted-foreground">{order.customerName}</p>
                             </div>
                           </div>
-                          
+
                           <div className="flex items-center space-x-3">
                             <Badge className={getStatusColor(order.status)}>
                               {order.status}
@@ -261,7 +264,7 @@ export default function Orders() {
                             </Button>
                           </div>
                         </div>
-                        
+
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                           <div>
                             <p className="text-muted-foreground">Items:</p>
@@ -276,7 +279,7 @@ export default function Orders() {
                             <p>{new Date(order.orderDate).toLocaleString()}</p>
                           </div>
                         </div>
-                        
+
                         {order.status !== 'completed' && order.status !== 'cancelled' && (
                           <div className="flex items-center space-x-2 mt-3">
                             <Button 

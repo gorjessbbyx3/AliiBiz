@@ -40,6 +40,8 @@ import {
   Clock,
   Percent
 } from "lucide-react";
+import { useBusinessContext } from "@/hooks/use-business-context";
+import { apiRequest } from "@/lib/queryClient";
 
 const COLORS = [
   'hsl(207, 75%, 44%)', // Primary
@@ -52,6 +54,7 @@ const COLORS = [
 export default function Analytics() {
   const [timeframe, setTimeframe] = useState("30");
   const [metric, setMetric] = useState("revenue");
+  const { currentBusiness } = useBusinessContext();
 
   const { data: dashboardMetrics } = useQuery({
     queryKey: ["/api/dashboard/metrics"],

@@ -37,6 +37,12 @@ export default function Customers() {
   const [selectedFilter, setSelectedFilter] = useState("all");
   const [showAddCustomer, setShowAddCustomer] = useState(false);
 
+  // Fetch analytics data for current business
+  const { data: hourlyTraffic = [] } = useQuery({
+    queryKey: ["/api", currentBusiness.id, "analytics", "hourly-traffic"],
+    queryFn: () => apiRequest("GET", `/api/${currentBusiness.id}/analytics/hourly-traffic`).then(res => res.json()),
+  });
+
   // Fetch customers for current business
   const { data: customers = [], isLoading } = useQuery<Customer[]>({
     queryKey: ["/api", currentBusiness.id, "customers"],
@@ -251,7 +257,7 @@ export default function Customers() {
 
                       <div className="flex items-center space-x-4">
                         <div className="text-right">
-                          <p className="font-medium">${Number(customer.totalSpent).toFixed(2)}</p>
+                          <p className="text-lg font-bold">${Number(customer.totalSpent).toFixed(2)}</p>
                           <p className="text-sm text-muted-foreground">{customer.orderCount} orders</p>
                         </div>
                         <Badge className={getTierColor(customer.loyaltyTier)}>
