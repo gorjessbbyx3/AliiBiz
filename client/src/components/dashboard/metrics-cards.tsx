@@ -31,14 +31,16 @@ export default function MetricsCards() {
 
   if (!metrics) return null;
 
-  const revenueChange = metrics.yesterdayRevenue > 0 
-    ? ((metrics.dailyRevenue - metrics.yesterdayRevenue) / metrics.yesterdayRevenue * 100)
+  const dailyRev = Number(metrics.dailyRevenue) || 0;
+  const yesterdayRev = Number(metrics.yesterdayRevenue) || 0;
+  const revenueChange = yesterdayRev > 0 
+    ? ((dailyRev - yesterdayRev) / yesterdayRev * 100)
     : 0;
 
   const metricCards = [
     {
       title: "Daily Revenue",
-      value: `$${metrics.dailyRevenue.toLocaleString()}`,
+      value: `$${Number(metrics.dailyRevenue).toLocaleString()}`,
       change: `${revenueChange >= 0 ? '+' : ''}${revenueChange.toFixed(1)}%`,
       changeLabel: "vs yesterday",
       icon: DollarSign,
@@ -49,7 +51,7 @@ export default function MetricsCards() {
     },
     {
       title: "Active Customers",
-      value: metrics.activeCustomers.toLocaleString(),
+      value: Number(metrics.activeCustomers).toLocaleString(),
       change: "+8.3%",
       changeLabel: "this week",
       icon: Users,
@@ -60,7 +62,7 @@ export default function MetricsCards() {
     },
     {
       title: "Orders Today",
-      value: metrics.ordersToday.toString(),
+      value: Number(metrics.ordersToday).toString(),
       change: "-2.1%",
       changeLabel: "vs yesterday",
       icon: ShoppingCart,
@@ -71,7 +73,7 @@ export default function MetricsCards() {
     },
     {
       title: "AI Insights",
-      value: metrics.aiInsights.toString(),
+      value: Number(metrics.aiInsights).toString(),
       change: "5 new",
       changeLabel: "today",
       icon: Brain,

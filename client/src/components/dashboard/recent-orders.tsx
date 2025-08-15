@@ -120,7 +120,7 @@ export default function RecentOrders() {
                 </div>
                 <div className="text-right">
                   <p className="font-medium text-sm text-text" data-testid={`order-${order.id}-total`}>
-                    ${Number(order.total).toFixed(2)}
+                    ${typeof order.total === 'string' ? parseFloat(order.total).toFixed(2) : Number(order.total).toFixed(2)}
                   </p>
                   <p className="text-xs text-text-secondary" data-testid={`order-${order.id}-time`}>
                     {formatTime(order.orderDate)}
