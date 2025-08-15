@@ -167,7 +167,7 @@ export default function Menu() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              ${menuItems.length > 0 ? (menuItems.reduce((sum, i) => sum + i.price, 0) / menuItems.length).toFixed(2) : '0.00'}
+              ${menuItems.length > 0 ? (menuItems.reduce((sum, i) => sum + Number(i.price), 0) / menuItems.length).toFixed(2) : '0.00'}
             </div>
             <p className="text-xs text-muted-foreground">
               Across all categories
@@ -260,7 +260,7 @@ export default function Menu() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="text-lg font-bold text-primary">${item.price.toFixed(2)}</p>
+                        <p className="text-lg font-bold text-primary">${Number(item.price).toFixed(2)}</p>
                         <div className="flex items-center space-x-1 mt-1">
                           <Switch
                             checked={item.isAvailable}
