@@ -68,58 +68,31 @@ export default function Analytics() {
     refetchInterval: 300000,
   });
 
-  // Mock data for advanced analytics (in production, these would come from real APIs)
-  const hourlyTraffic = [
-    { hour: '6 AM', visitors: 12, orders: 2 },
-    { hour: '7 AM', visitors: 25, orders: 4 },
-    { hour: '8 AM', visitors: 45, orders: 8 },
-    { hour: '9 AM', visitors: 68, orders: 12 },
-    { hour: '10 AM', visitors: 85, orders: 15 },
-    { hour: '11 AM', visitors: 120, orders: 25 },
-    { hour: '12 PM', visitors: 180, orders: 45 },
-    { hour: '1 PM', visitors: 165, orders: 38 },
-    { hour: '2 PM', visitors: 95, orders: 18 },
-    { hour: '3 PM', visitors: 75, orders: 12 },
-    { hour: '4 PM', visitors: 85, orders: 15 },
-    { hour: '5 PM', visitors: 110, orders: 22 },
-    { hour: '6 PM', visitors: 145, orders: 32 },
-    { hour: '7 PM', visitors: 125, orders: 28 },
-    { hour: '8 PM', visitors: 95, orders: 18 },
-    { hour: '9 PM', visitors: 65, orders: 12 },
-    { hour: '10 PM', visitors: 35, orders: 6 },
-  ];
+  // Fetch analytics data for current business
+  const { data: hourlyTraffic = [] } = useQuery({
+    queryKey: ["/api", currentBusiness.id, "analytics", "hourly-traffic"],
+    queryFn: () => apiRequest("GET", `/api/${currentBusiness.id}/analytics/hourly-traffic`).then(res => res.json()),
+  });
 
-  const channelPerformance = [
-    { channel: 'In-Store', revenue: 12500, orders: 285, avgOrder: 43.86 },
-    { channel: 'Online', revenue: 8750, orders: 195, avgOrder: 44.87 },
-    { channel: 'Delivery', revenue: 6800, orders: 145, avgOrder: 46.90 },
-  ];
+  const { data: channelPerformance = [] } = useQuery({
+    queryKey: ["/api", currentBusiness.id, "analytics", "channel-performance"],
+    queryFn: () => apiRequest("GET", `/api/${currentBusiness.id}/analytics/channel-performance`).then(res => res.json()),
+  });
 
-  const menuPerformance = [
-    { item: 'Ahi Tuna Bowl', orders: 145, revenue: 2175, popularity: 85 },
-    { item: 'Salmon Poke', orders: 132, revenue: 1980, popularity: 78 },
-    { item: 'Spicy Mayo Bowl', orders: 118, revenue: 1770, popularity: 72 },
-    { item: 'California Bowl', orders: 95, revenue: 1425, popularity: 58 },
-    { item: 'Veggie Bowl', orders: 78, revenue: 1170, popularity: 48 },
-  ];
+  const { data: menuPerformance = [] } = useQuery({
+    queryKey: ["/api", currentBusiness.id, "analytics", "menu-performance"],
+    queryFn: () => apiRequest("GET", `/api/${currentBusiness.id}/analytics/menu-performance`).then(res => res.json()),
+  });
 
-  const cohortData = [
-    { month: 'Jan', newCustomers: 125, returning: 89, retention: 71.2 },
-    { month: 'Feb', newCustomers: 142, returning: 101, retention: 71.1 },
-    { month: 'Mar', newCustomers: 156, returning: 118, retention: 75.6 },
-    { month: 'Apr', newCustomers: 134, returning: 108, retention: 80.6 },
-    { month: 'May', newCustomers: 148, returning: 125, retention: 84.5 },
-    { month: 'Jun', newCustomers: 167, returning: 142, retention: 85.0 },
-  ];
+  const { data: cohortData = [] } = useQuery({
+    queryKey: ["/api", currentBusiness.id, "analytics", "cohort-data"],
+    queryFn: () => apiRequest("GET", `/api/${currentBusiness.id}/analytics/cohort-data`).then(res => res.json()),
+  });
 
-  const marketingAttribution = [
-    { source: 'Organic Search', conversions: 145, revenue: 6525, cost: 0, roi: Infinity },
-    { source: 'Facebook Ads', conversions: 89, revenue: 4005, cost: 1200, roi: 233.8 },
-    { source: 'Instagram Ads', conversions: 76, revenue: 3420, cost: 950, roi: 260.0 },
-    { source: 'Google Ads', conversions: 67, revenue: 3015, cost: 850, roi: 254.7 },
-    { source: 'TikTok Ads', conversions: 34, revenue: 1530, cost: 450, roi: 240.0 },
-    { source: 'Email Campaign', conversions: 45, revenue: 2025, cost: 150, roi: 1250.0 },
-  ];
+  const { data: marketingAttribution = [] } = useQuery({
+    queryKey: ["/api", currentBusiness.id, "analytics", "marketing-attribution"],
+    queryFn: () => apiRequest("GET", `/api/${currentBusiness.id}/analytics/marketing-attribution`).then(res => res.json()),
+  });
 
   const formatCurrency = (value: number) => `$${value.toLocaleString()}`;
   const formatPercent = (value: number) => `${value.toFixed(1)}%`;

@@ -123,6 +123,22 @@ export const aiInsights = pgTable("ai_insights", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Marketing campaigns for each business
+export const campaigns = pgTable("campaigns", {
+  id: serial("id").primaryKey(),
+  businessId: text("business_id").notNull().references(() => businesses.id),
+  name: text("name").notNull(),
+  description: text("description"),
+  type: text("type").notNull(), // email, social, paid-ads
+  status: text("status").default("draft"), // draft, active, paused, completed
+  startDate: timestamp("start_date"),
+  endDate: timestamp("end_date"),
+  budget: decimal("budget", { precision: 10, scale: 2 }),
+  targetAudience: jsonb("target_audience"),
+  metrics: jsonb("metrics"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Zod schemas for validation
 export const insertUserSchema = createInsertSchema(users);
 export const insertBusinessSchema = createInsertSchema(businesses);
@@ -132,6 +148,7 @@ export const insertInventorySchema = createInsertSchema(inventory);
 export const insertOrderSchema = createInsertSchema(orders);
 export const insertGeneratedContentSchema = createInsertSchema(generatedContent);
 export const insertAiInsightSchema = createInsertSchema(aiInsights);
+export const insertCampaignSchema = createInsertSchema(campaigns);
 
 // TypeScript types
 export type User = typeof users.$inferSelect;
@@ -142,6 +159,7 @@ export type InventoryItem = typeof inventory.$inferSelect;
 export type Order = typeof orders.$inferSelect;
 export type GeneratedContent = typeof generatedContent.$inferSelect;
 export type AiInsight = typeof aiInsights.$inferSelect;
+export type Campaign = typeof campaigns.$inferSelect;
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type InsertBusiness = z.infer<typeof insertBusinessSchema>;
@@ -151,3 +169,4 @@ export type InsertInventoryItem = z.infer<typeof insertInventorySchema>;
 export type InsertOrder = z.infer<typeof insertOrderSchema>;
 export type InsertGeneratedContent = z.infer<typeof insertGeneratedContentSchema>;
 export type InsertAiInsight = z.infer<typeof insertAiInsightSchema>;
+export type InsertCampaign = z.infer<typeof insertCampaignSchema>;

@@ -40,14 +40,14 @@ export default function Customers() {
   // Fetch customers for current business
   const { data: customers = [], isLoading } = useQuery<Customer[]>({
     queryKey: ["/api", currentBusiness.id, "customers"],
-    queryFn: () => fetch(`/api/${currentBusiness.id}/customers`).then(res => res.json()),
+    queryFn: () => apiRequest("GET", `/api/${currentBusiness.id}/customers`).then(res => res.json()),
     refetchInterval: 30000,
   });
 
   // Customer stats
   const { data: customerStats } = useQuery({
     queryKey: ["/api", currentBusiness.id, "customers", "stats"],
-    queryFn: () => fetch(`/api/${currentBusiness.id}/customers/stats`).then(res => res.json()),
+    queryFn: () => apiRequest("GET", `/api/${currentBusiness.id}/customers/stats`).then(res => res.json()),
   });
 
   // Add customer mutation
@@ -71,12 +71,12 @@ export default function Customers() {
       customer.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       customer.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       customer.email.toLowerCase().includes(searchTerm.toLowerCase());
-    
+
     const matchesFilter = selectedFilter === "all" || 
       (selectedFilter === "high-value" && customer.totalSpent > 500) ||
       (selectedFilter === "recent" && customer.lastOrderDate && new Date(customer.lastOrderDate) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)) ||
       (selectedFilter === customer.loyaltyTier);
-    
+
     return matchesSearch && matchesFilter;
   });
 
@@ -115,7 +115,7 @@ export default function Customers() {
             </p>
           </CardContent>
         </Card>
-        
+
         <Card data-testid="stat-avg-order-value">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Avg Order Value</CardTitle>
@@ -130,7 +130,7 @@ export default function Customers() {
             </p>
           </CardContent>
         </Card>
-        
+
         <Card data-testid="stat-repeat-customers">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Repeat Customers</CardTitle>
@@ -145,7 +145,7 @@ export default function Customers() {
             </p>
           </CardContent>
         </Card>
-        
+
         <Card data-testid="stat-loyalty-members">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Loyalty Members</CardTitle>
@@ -248,10 +248,10 @@ export default function Customers() {
                           </div>
                         </div>
                       </div>
-                      
+
                       <div className="flex items-center space-x-4">
                         <div className="text-right">
-                          <p className="font-medium">${(Number(customer.totalSpent) || 0).toFixed(2)}</p>
+                          <p className="font-medium">${Number(customer.totalSpent).toFixed(2)}</p>
                           <p className="text-sm text-muted-foreground">{customer.orderCount} orders</p>
                         </div>
                         <Badge className={getTierColor(customer.loyaltyTier)}>

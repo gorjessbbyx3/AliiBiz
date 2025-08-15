@@ -37,100 +37,10 @@ export default function Inventory() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [showAddItem, setShowAddItem] = useState(false);
 
-  // Sample inventory data based on business type
-  const sampleInventoryItems: InventoryItem[] = currentBusiness.id === 'allii-fish-market' ? [
-    {
-      id: 1,
-      name: "Fresh Ahi Tuna",
-      category: "fish",
-      currentStock: 25,
-      minStock: 10,
-      maxStock: 50,
-      unit: "lbs",
-      costPerUnit: 18.50,
-      supplier: "Pacific Fish Co.",
-      lastRestocked: "2024-08-14",
-      expiryDate: "2024-08-16",
-      location: "Cold Storage A",
-      status: "in-stock"
-    },
-    {
-      id: 2,
-      name: "Limu Seaweed",
-      category: "vegetables",
-      currentStock: 5,
-      minStock: 8,
-      maxStock: 20,
-      unit: "lbs",
-      costPerUnit: 12.00,
-      supplier: "Hawaiian Seaweed Farm",
-      lastRestocked: "2024-08-13",
-      location: "Refrigerator B",
-      status: "low-stock"
-    },
-    {
-      id: 3,
-      name: "Sushi Rice",
-      category: "grains",
-      currentStock: 150,
-      minStock: 50,
-      maxStock: 200,
-      unit: "lbs",
-      costPerUnit: 2.50,
-      supplier: "Island Rice Supply",
-      lastRestocked: "2024-08-10",
-      location: "Dry Storage",
-      status: "in-stock"
-    }
-  ] : [
-    {
-      id: 1,
-      name: "Fresh Coconuts",
-      category: "raw-materials",
-      currentStock: 500,
-      minStock: 200,
-      maxStock: 1000,
-      unit: "pieces",
-      costPerUnit: 1.25,
-      supplier: "Maui Coconut Farm",
-      lastRestocked: "2024-08-12",
-      location: "Main Warehouse",
-      status: "in-stock"
-    },
-    {
-      id: 2,
-      name: "Glass Bottles (16oz)",
-      category: "packaging",
-      currentStock: 150,
-      minStock: 500,
-      maxStock: 2000,
-      unit: "pieces",
-      costPerUnit: 0.35,
-      supplier: "Pacific Glass Co.",
-      lastRestocked: "2024-08-05",
-      location: "Storage Room A",
-      status: "low-stock"
-    },
-    {
-      id: 3,
-      name: "Organic Labels",
-      category: "packaging",
-      currentStock: 0,
-      minStock: 1000,
-      maxStock: 5000,
-      unit: "pieces",
-      costPerUnit: 0.05,
-      supplier: "Green Label Print",
-      lastRestocked: "2024-08-01",
-      location: "Office Storage",
-      status: "out-of-stock"
-    }
-  ];
-
   // Fetch inventory items for current business
-  const { data: inventoryItems = sampleInventoryItems, isLoading } = useQuery<InventoryItem[]>({
+  const { data: inventoryItems = [], isLoading } = useQuery<InventoryItem[]>({
     queryKey: ["/api", currentBusiness.id, "inventory"],
-    queryFn: () => fetch(`/api/${currentBusiness.id}/inventory`).then(res => res.json()),
+    queryFn: () => apiRequest("GET", `/api/${currentBusiness.id}/inventory`).then(res => res.json()),
   });
 
   // Update inventory mutation

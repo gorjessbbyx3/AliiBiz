@@ -39,25 +39,10 @@ export default function Menu() {
   const [showAddItem, setShowAddItem] = useState(false);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
 
-  // Sample menu data - replace with real API call
-  const sampleMenuItems: MenuItem[] = getMenuItems().map((item, index) => ({
-    id: index + 1,
-    name: item,
-    description: `Delicious ${item.toLowerCase()} made with fresh ingredients`,
-    price: Math.floor(Math.random() * 20) + 10,
-    category: currentBusiness.id === 'allii-fish-market' ? 'poke-bowls' : 'beverages',
-    isAvailable: true,
-    isPopular: index < 3,
-    prepTime: Math.floor(Math.random() * 15) + 5,
-    ingredients: ['Fresh ingredients', 'Hawaiian style'],
-    allergens: ['Fish', 'Soy'],
-    calories: Math.floor(Math.random() * 300) + 200,
-  }));
-
   // Fetch menu items for current business
-  const { data: menuItems = sampleMenuItems, isLoading } = useQuery<MenuItem[]>({
+  const { data: menuItems = [], isLoading } = useQuery<MenuItem[]>({
     queryKey: ["/api", currentBusiness.id, "menu"],
-    queryFn: () => fetch(`/api/${currentBusiness.id}/menu`).then(res => res.json()),
+    queryFn: () => apiRequest("GET", `/api/${currentBusiness.id}/menu`).then(res => res.json()),
   });
 
   // Add/update menu item mutation
